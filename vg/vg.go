@@ -222,19 +222,27 @@ type Rectangle struct {
 }
 
 func (r Rectangle) Draw(p *Painter) {
-	rect := image.Rect(r.X+p.x0, r.Y+p.y0, r.X+p.x0+r.W+1, r.Y+p.y0+r.H+1)
+	if r.W < 0 || r.H < 0 {
+		return
+	}
+	w, h := r.W+1, r.H+1
+	rect := image.Rect(r.X+p.x0, r.Y+p.y0, r.X+p.x0+w, r.Y+p.y0+h)
 	if r.Fill {
 		draw.Draw(p.im, rect, image.NewUniform(p.currentColor), image.ZP, draw.Src)
-	} else {
-		// frame is a alpha mask image which is opaque at the border (linewidth)
-		// and transparent in the center.
-		frame := image.NewAlpha(image.Rect(0, 0, r.W, r.H))
-		draw.Draw(frame, frame.Bounds(), image.NewUniform(color.Opaque), image.ZP, draw.Src)
-		innerRect := image.Rect(r.LineWidth, r.LineWidth, r.W-r.LineWidth, r.H-r.LineWidth)
-		draw.Draw(frame, innerRect, image.NewUniform(color.Transparent), image.ZP, draw.Src)
-		//todo add p.x0 p.y0 ..........vv...vv?
-		draw.DrawMask(p.im, image.Rect(r.X, r.Y, r.W+1, r.H+1), image.NewUniform(p.currentColor), image.ZP, frame, image.ZP, draw.Over)
+		return
 	}
+	if r.LineWidth <= 0 {
+		return
+	}
+	// frame is an alpha mask image which is opaque at the border (LineWidth)
+	// and transparent in the center.
+	frame := image.NewAlpha(image.Rect(0, 0, w, h))
+	draw.Draw(frame, frame.Bounds(), image.NewUniform(color.Opaque), image.ZP, draw.Src)
+	if 2*r.LineWidth < w && 2*r.LineWidth < h {
+		innerRect := image.Rect(r.LineWidth, r.LineWidth, w-r.LineWidth, h-r.LineWidth)
+		draw.Draw(frame, innerRect, image.NewUniform(color.Transparent), image.ZP, draw.Src)
+	}
+	draw.DrawMask(p.im, rect, image.NewUniform(p.currentColor), image.ZP, frame, image.ZP, draw.Over)
 }
 
 type Triangle struct {

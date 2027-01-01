@@ -72,7 +72,7 @@ func (f *Svg) Circle(c Circle) {
 	f.push(fmt.Sprintf("<circle cx='%d' cy='%d' r='%d' %s/>", c.X+r, c.Y+r, r, f.fillStroke(c.LineWidth, c.Fill)))
 }
 func (f *Svg) Rectangle(r Rectangle) {
-	f.push(fmt.Sprintf("<rectangle x='%d' y='%d' width='%d' height='%d' %s/>", r.X, r.Y, r.W, r.H, f.fillStroke(r.LineWidth, r.Fill)))
+	f.push(fmt.Sprintf("<rect x='%d' y='%d' width='%d' height='%d' %s/>", r.X, r.Y, r.W, r.H, f.fillStroke(r.LineWidth, r.Fill)))
 }
 func (f *Svg) Triangle(t Triangle) {
 	f.push(fmt.Sprintf("<polygon points='%d %d %d %d %d %d' %s/>", t.X0, t.Y0, t.X1, t.Y1, t.X2, t.Y2, f.fillStroke(t.LineWidth, t.Fill)))
